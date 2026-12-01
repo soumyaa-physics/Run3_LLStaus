@@ -1,3 +1,5 @@
+import json
+import re
 import numpy as np
 import uproot
 import matplotlib.pyplot as plt
@@ -8,30 +10,68 @@ from pathlib import Path
 # ROOT files
 # --------------------------------------------------
 
-INDIR = Path("maxTestRun/hists/")      # only isomu24 trigger
+INDIR = Path("PFmet_noisomu24/hists/")      # only isomu24 trigger
+OUTDIR = Path("PFmet_noisomu24")                        # output folder for the final plots
+OUTDIR.mkdir(parents=True, exist_ok=True)
 
-DEN = INDIR / "Cut_014_atleast_one_pf_jet_PFMET_pt.root"
-NUM = INDIR / "Cut_015_met_trigger_pass_PFMET_pt.root"
+# Auxiliary trigger is always the same
+AUX_TRIGGER = "HLT_IsoMu24"
+
+def read_met_trigger(config_path):
+    """
+    Read the active (non-commented) entries of "met_trigger_paths" from
+    config.json. The file contains // comments, so it is not valid JSON
+    and is parsed by hand.
+    """
+    text = Path(config_path).read_text()
+    m = re.search(r'"met_trigger_paths"\s*:\s*\[(.*?)\]', text, re.DOTALL)
+    if m is None:
+        raise ValueError(f'"met_trigger_paths" not found in {config_path}')
+
+    block = m.group(1)
+    # Remove // comments (whole-line and trailing)
+    block = re.sub(r"//[^\n]*", "", block)
+    triggers = re.findall(r'"([^"]+)"', block)
+
+    if not triggers:
+        raise ValueError(f"No active met trigger found in {config_path}")
+    return ", ".join(triggers)
+
+
+# config.json lives next to the hists/ folder
+MET_TRIGGER = read_met_trigger(INDIR.parent / "config.json")
+print(f"MET trigger from config: {MET_TRIGGER}")
 
 groups = {
     "Signal (all stau samples)": [
         f"SMS-TStauStau_MStau-{mass}_ctau-{ctau}mm_mLSP-1"
         for mass in [500]
-        for ctau in (1, 10, 100)
+        for ctau in [10]
     ],
 
-    "W+jets": [
-        f"WtoLNu-4Jets_Bin-{i}J"
-        for i in ( 3, 4)
-    ],
+    # "W+jets": [
+    #     f"WtoLNu-4Jets_Bin-4J"
+    #     for i in ( 3, 4)
+    # ],
+    # "Muon": ["Muon"],
+    
 }
 
-# Plots to produce: (x-axis max in GeV, output filename)
+# Plots to produce: (x-axis max in GeV, variable name, x-axis label, output filename)
 PLOTS = [
-    (2000, "min_MET_MHT", "minMHT_MET_turnon_0-2000.png"),
-    (2000, "PFMET_pt", "PFMET_pt_turnon_0-2000.png"),
-    (2000, "HT_miss_valid", "HT_miss_turnon_0-2000.png"),
-    (2000, "HT_valid", "HT_turnon_0-2000.png"),
+    (1000, "tau_leading_pt", "Momentum of leading tau", "tau_leading_pt.png"),
+    (1000, "tau_subleading_pt", "Momentum of subleading tau", "tau_subleading_pt.png"),
+    (50, "tau_sublead_dxy", "dxy of subleading tau","tau_sublead_dxy.png"),
+    (50, "tau_lead_dxy", "dxy of leading tau","tau_lead_dxy.png"),
+    (1.0, "1st_jet_score", "Score of leading tau", "jet_leading_score.png"),
+    (1.0, "2nd_jet_score", "Score of subleading tau", "jet_subleading_score.png"),
+    (1000, "1st_jet_pt", "pt of leading jet", "jet_leading_pt.png"),
+    (1000, "2nd_jet_pt", "pt of subleading jet", "jet_subleading_pt.png"),
+
+    (500, "min_MET_MHT", "Minimum of MET and MHT [GeV]", "minMHT_MET_turnon_0-2000.png"),
+    (500, "PFMET_pt", "PF MET [GeV]", "PFMET_pt_turnon_0-2000.png"),
+    (500, "HT_miss_valid", r"$H_T^{miss}$ [GeV]", "HT_miss_turnon_0-2000.png"),
+    (500, "HT_valid", r"$H_T$ [GeV]", "HT_turnon_0-2000.png"),
 ]
 
 # Set to True to print per-bin numbers for debugging
@@ -80,7 +120,7 @@ def get(path, datasets):
 # Plotting
 # --------------------------------------------------
 
-def make_plot(xmax, results, outname):
+def make_plot(xmax, results, xlabel, outname):
     plt.figure(figsize=(8, 6))
 
     empty_labeled = False
@@ -125,9 +165,20 @@ def make_plot(xmax, results, outname):
     plt.axhline(0.90, linestyle="--", color="blue", label="90% efficiency")
     plt.axhline(0.95, linestyle="--", color="green", label="95% efficiency")
 
-    plt.xlabel("Minimum of MET and MHT [GeV]")
+    plt.xlabel(xlabel)
     plt.ylabel("Trigger efficiency")
-    plt.title("PFMET120_PFMHT120_IDTight Trigger Turn-on")
+
+    # Title on the left, trigger names on the top right
+    ax = plt.gca()
+    ax.set_title("Trigger Turn-on", loc="left")
+    ax.text(
+        1.0, 1.01,
+        f"Trigger: {MET_TRIGGER}\nAux. trigger: {AUX_TRIGGER}",
+        transform=ax.transAxes,
+        ha="right", va="bottom",
+        fontsize=9,
+        linespacing=1.3,
+    )
 
     plt.xlim(0, xmax)
     plt.ylim(0, 1.1)
@@ -135,13 +186,13 @@ def make_plot(xmax, results, outname):
     plt.legend(loc="lower right")
 
     plt.tight_layout()
-    plt.savefig(outname, dpi=300)
+    plt.savefig(OUTDIR / outname, dpi=300)
 
 
 def doPlots(xrange, var):
         
-    DEN = f"{INDIR}/Cut_014_atleast_one_pf_jet_{var}.root"
-    NUM = f"{INDIR}/Cut_015_met_trigger_pass_{var}.root"
+    DEN = INDIR / f"Cut_009_atleast_two_loose_jets_final_{var}.root"
+    NUM = INDIR / f"Cut_010_met_trigger_pass_{var}.root"
         
     results = {}
 
@@ -205,9 +256,10 @@ def doPlots(xrange, var):
     return results
 
 
-for xmax, var, outname in PLOTS:
+for xmax, var, xlabel, outname in PLOTS:
 
     results = doPlots(xmax, var)
-    make_plot(xmax, results, outname)
+    make_plot(xmax, results, xlabel, outname)
 
     plt.show()
+    plt.close()

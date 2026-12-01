@@ -17,8 +17,8 @@ from copy import copy
 
 from coffea.nanoevents import NanoAODSchema
 
-logger = logging.getLogger(__name__)
-
+logger = logging.getLogger("pepper.stau_processor_base")
+print("BASE LOGGER:", logger.name, logger.getEffectiveLevel(), logging.getLogger("pepper").level)
 class BaseProcessor(pepper.ProcessorBasicPhysics):
     config_class = pepper.ConfigSTau
     
@@ -38,6 +38,7 @@ class BaseProcessor(pepper.ProcessorBasicPhysics):
     # Shared selection blocks (call these from process_selection)
     # ------------------------------------------------------------------
     def add_trigger(self, selector, dsname, is_mc):
+
         pos_triggers, neg_triggers = pepper.misc.get_trigger_paths_for(
             dsname,
             is_mc,
@@ -45,16 +46,177 @@ class BaseProcessor(pepper.ProcessorBasicPhysics):
             self.config["dataset_trigger_order"]
         )
 
+        logger.info("=" * 70)
+        logger.info(f"Trigger selection for dataset: {dsname}")
+        logger.info(f"Is MC: {is_mc}")
+
+        # Log trigger selection by category
+        for dataset, triggers in self.config["dataset_trigger_map"].items():
+            selected = [
+                trigger for trigger in triggers
+                if trigger in pos_triggers or trigger in neg_triggers
+            ]
+
+            if selected:
+                logger.info(f"{dataset}: {selected}")
+
+        logger.info(f"Selected positive triggers: {pos_triggers}")
+        logger.info(f"Selected negative triggers: {neg_triggers}")
+        logger.info("=" * 70)
+
         if self.config.get("apply_trigger", True):
             selector.add_cut(
                 "Trigger",
                 partial(self.passing_trigger, pos_triggers, neg_triggers)
             )
-            logger.info(f"Positive triggers: {pos_triggers}")
-            logger.info(f"Negative triggers: {neg_triggers}")
-
         else:
-            logger.info("Trigger requirement disabled for offline efficiency denominator")
+            logger.info(
+                "Trigger requirement disabled for trigger efficiency denominator"
+            )
+
+####################################################### MET BASED TRIGGER CUTS #######################################################
+
+    def passing_trigger_met_dependent(
+        self, pos_triggers, neg_triggers, met_split, low_trgs, high_trgs, data
+    ):
+        n = len(data)
+        met = ak.to_numpy(ak.fill_none(data["PFMET"]["pt"], 0.0))
+        low_met = met < met_split
+        debug = logger.isEnabledFor(logging.DEBUG)
+
+        def active(path):
+            name = path.removeprefix("HLT_")
+            if name in data["HLT"].fields:
+                f = ak.to_numpy(ak.fill_none(ak.values_astype(data["HLT"][name], bool), False))
+            else:
+                logger.warning(f"{path} not found, using all-False")
+                f = np.zeros(n, dtype=bool)
+
+            if name in low_trgs:
+                region, gated = "low MET", f & low_met
+            elif name in high_trgs:
+                region, gated = "high MET", f & ~low_met
+            else:
+                region, gated = "ungated", f
+
+            if debug:
+                logger.debug(
+                    f"  {name:<65s} [{region:<8s}] "
+                    f"fired={int(f.sum()):>8d}  in region={int(gated.sum()):>8d}"
+                )
+            return gated
+
+        if debug:
+            logger.debug("-" * 70)
+            logger.debug(
+                f"Trigger counts for chunk: {n} events | "
+                f"MET<{met_split}: {int(low_met.sum())}  MET>={met_split}: {int((~low_met).sum())}"
+            )
+            logger.debug("Positive triggers:")
+        
+        pos = np.zeros(n, dtype=bool)
+        for t in pos_triggers:
+            pos |= active(t)
+
+        if debug and neg_triggers:
+            logger.debug("Negative triggers (overlap veto):")
+        neg = np.zeros(n, dtype=bool)
+        for t in neg_triggers:
+            neg |= active(t)
+
+        final = pos & ~neg
+        self._ditau_overlap(data, low_met, label="at trigger")
+        if debug:
+            logger.debug(f"  OR of positive (region-gated) = {int(pos.sum())}")
+            if neg_triggers:
+                logger.debug(f"  OR of negative (veto)         = {int(neg.sum())}")
+                logger.debug(f"  vetoed from pos               = {int((pos & neg).sum())}")
+            logger.debug(f"  FINAL passing                 = {int(final.sum())} / {n}")
+            logger.debug("-" * 70)
+
+        return ak.Array(final)
+
+    def add_METcut_triggers(self, selector, dsname, is_mc):
+
+        pos_triggers, neg_triggers = pepper.misc.get_trigger_paths_for(
+            dsname,
+            is_mc,
+            self.config["dataset_trigger_map"],
+            self.config["dataset_trigger_order"]
+        )
+        print(f"trigger mET called")
+        logger.info("=" * 70)
+        logger.info(f"Trigger selection for dataset: {dsname}")
+        logger.info(f"Is MC: {is_mc}")
+
+        for dataset, triggers in self.config["dataset_trigger_map"].items():
+            selected = [
+                trigger for trigger in triggers
+                if trigger in pos_triggers or trigger in neg_triggers
+            ]
+            if selected:
+                logger.info(f"{dataset}: {selected}")
+
+        logger.info(f"Selected positive triggers: {pos_triggers}")
+        logger.info(f"Selected negative triggers: {neg_triggers}")
+        logger.info("=" * 70)
+
+        if self.config.get("apply_trigger", True):
+            met_split = self.config["MET_SPLIT"]
+            low_trgs = [t.removeprefix("HLT_") for t in self.config["LOW_MET_TRIGGERS"]]
+            high_trgs = [t.removeprefix("HLT_") for t in self.config["HIGH_MET_TRIGGERS"]]
+
+            # LOW/HIGH must be a subset of dataset_trigger_map, and must not overlap
+            all_map = {
+                t.removeprefix("HLT_")
+                for trigs in self.config["dataset_trigger_map"].values()
+                for t in trigs
+            }
+            unknown = (set(low_trgs) | set(high_trgs)) - all_map
+            if unknown:
+                raise ValueError(f"MET-region triggers not in dataset_trigger_map: {unknown}")
+            if set(low_trgs) & set(high_trgs):
+                raise ValueError("Trigger listed in both LOW_MET_TRIGGERS and HIGH_MET_TRIGGERS")
+
+            logger.info(f"MET split at {met_split} GeV: low={low_trgs}, high={high_trgs}")
+
+            selector.add_cut("Trigger",partial(self.passing_trigger_met_dependent,pos_triggers, neg_triggers, met_split, low_trgs, high_trgs),
+            )
+        else:
+            logger.info(
+                "Trigger requirement disabled for trigger efficiency denominator"
+            )
+    
+    def _ditau_overlap(self, data, low_met, label=""):
+        n = len(data)
+
+        def fired(dataset_key):
+            out = np.zeros(n, dtype=bool)
+            for path in self.config["dataset_trigger_map"][dataset_key]:
+                name = path.removeprefix("HLT_")
+                if name in data["HLT"].fields:
+                    out |= ak.to_numpy(
+                        ak.fill_none(ak.values_astype(data["HLT"][name], bool), False)
+                    )
+            return out
+
+        prompt = fired("Prompt_ditau")
+        disp = fired("Displaced_ditau")
+
+        for tag, mask in (("all MET", np.ones(n, dtype=bool)), ("low MET", low_met)):
+            p, d = prompt & mask, disp & mask
+            both = int((p & d).sum())
+            p_only = int((p & ~d).sum())
+            d_only = int((d & ~p).sum())
+            union = int((p | d).sum())
+            n_d = int(d.sum())
+            frac = both / n_d if n_d else float("nan")
+            print(
+                f"[ditau overlap {label} | {tag}] "
+                f"prompt={int(p.sum())} displaced={n_d} | "
+                f"prompt-only={p_only} displaced-only={d_only} both={both} "
+                f"union={union} | displaced covered by prompt = {frac:.1%}"
+            )
 
     def add_quality_cuts(self, selector, is_mc):
         selector.add_cut("MET filters", partial(self.met_filters, is_mc))

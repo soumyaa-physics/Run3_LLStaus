@@ -1,3 +1,5 @@
+#  python3 -m pepper.runproc stau_processor_signal.py configs/proc_2024/stau2024_signal.json --debug
+
 import pepper
 import logging
 import awkward as ak
@@ -10,8 +12,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stau_processor_base import BaseProcessor  
 
-logger = logging.getLogger(__name__)
-
+logger = logging.getLogger("pepper.stau_processor_signal")
 
 class Processor(BaseProcessor):
     """Signal-region processor. Shared functions come from BaseProcessor."""
@@ -78,7 +79,7 @@ class Processor(BaseProcessor):
             return
 
         # Triggers, MET filters, PV (shared with WJets, see BaseProcessor)
-        self.add_trigger(selector, dsname, is_mc)
+        self.add_METcut_triggers(selector, dsname, is_mc)
         self.add_quality_cuts(selector, is_mc)
 
         # lepton selection

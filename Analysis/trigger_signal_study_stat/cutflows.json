@@ -1,0 +1,362 @@
+{
+    "SMS-TStauStau_MStau-400_ctau-1mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 87.856,
+            "MET": 82.09587853930203,
+            "MET filters": 81.74702904202434,
+            "PV": 81.74702904202434,
+            "loose_muon_veto": 61.64423469842891,
+            "loose_electron_veto": 48.80631049425015,
+            "dy_gen_sfs": 48.80631049425015,
+            "atleast_two_loose_jets": 31.947696069172594,
+            "dphi_min_cut": 29.91228458442869,
+            "atleast_two_loose_jets_before_trigger": 29.91228458442869,
+            "atleast_two_loose_jets_after_trigger": 123.77885086777219,
+            "two_tight_jets": 31.939158177491496
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 17.580285192429887,
+            "two_tight_jets": 4.321596172582634
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 29.91228458442869,
+            "two_tight_jets": 7.189123715784358
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 19.896680881601732,
+            "two_tight_jets": 4.815370908139491
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 20.757256578996547,
+            "two_tight_jets": 5.867720787909747
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 9.684486749809999,
+            "two_tight_jets": 3.375969938826109
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 25.947856880505338,
+            "two_tight_jets": 6.369376654249155
+        }
+    },
+    "SMS-TStauStau_MStau-400_ctau-10mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 87.856,
+            "MET": 82.0324648518129,
+            "MET filters": 81.48667043846574,
+            "PV": 81.48667043846574,
+            "loose_muon_veto": 61.59223596639369,
+            "loose_electron_veto": 51.38388969730014,
+            "dy_gen_sfs": 51.38388969730014,
+            "atleast_two_loose_jets": 34.92254770629534,
+            "dphi_min_cut": 32.699347894177194,
+            "atleast_two_loose_jets_before_trigger": 32.699347894177194,
+            "atleast_two_loose_jets_after_trigger": 123.75089953159353,
+            "two_tight_jets": 70.23401540584015
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 16.754353961392166,
+            "two_tight_jets": 9.360519346992533
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 32.699347894177194,
+            "two_tight_jets": 17.819192226034144
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 20.343387703415743,
+            "two_tight_jets": 11.03740632401831
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 21.100698188804742,
+            "two_tight_jets": 12.672197455333801
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 6.673850494665075,
+            "two_tight_jets": 4.468484390581832
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 26.17926128913861,
+            "two_tight_jets": 14.876215662879524
+        }
+    },
+    "SMS-TStauStau_MStau-400_ctau-100mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 87.856,
+            "MET": 82.05215398982887,
+            "MET filters": 81.63508725811292,
+            "PV": 81.63508725811292,
+            "loose_muon_veto": 61.81359687859101,
+            "loose_electron_veto": 49.737781594640126,
+            "dy_gen_sfs": 49.737781594640126,
+            "atleast_two_loose_jets": 29.03257198408684,
+            "dphi_min_cut": 27.25378762604793,
+            "atleast_two_loose_jets_before_trigger": 27.25378762604793,
+            "atleast_two_loose_jets_after_trigger": 106.27795309994511,
+            "two_tight_jets": 13.895360823830039
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 15.377576067603423,
+            "two_tight_jets": 1.7431708512248756
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 27.25378762604793,
+            "two_tight_jets": 3.672708549317281
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 17.65274337459897,
+            "two_tight_jets": 2.17116326054749
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 19.880215896657734,
+            "two_tight_jets": 2.670277628905797
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 2.9562362293417705,
+            "two_tight_jets": 0.7465179333938387
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 23.15739390569528,
+            "two_tight_jets": 2.8915226004407564
+        }
+    },
+    "SMS-TStauStau_MStau-500_ctau-1mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 21.964000000000002,
+            "MET": 20.933140056065806,
+            "MET filters": 20.82472093339726,
+            "PV": 20.82472093339726,
+            "loose_muon_veto": 15.408822948877114,
+            "loose_electron_veto": 12.046974859155076,
+            "dy_gen_sfs": 12.046974859155076,
+            "atleast_two_loose_jets": 8.485210331349327,
+            "dphi_min_cut": 7.905187797836505,
+            "atleast_two_loose_jets_before_trigger": 7.905187797836505,
+            "atleast_two_loose_jets_after_trigger": 34.520477600266304,
+            "two_tight_jets": 9.459281058006544
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 5.209084070653801,
+            "two_tight_jets": 1.3523282985765819
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 7.905187797836505,
+            "two_tight_jets": 2.041101033595518
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 5.820724633154193,
+            "two_tight_jets": 1.4955474857270865
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 5.8838963146886964,
+            "two_tight_jets": 1.7375937058910966
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 2.7277217561702742,
+            "two_tight_jets": 1.0007041798125418
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 6.973863027762833,
+            "two_tight_jets": 1.83200635440372
+        }
+    },
+    "SMS-TStauStau_MStau-500_ctau-10mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 21.964,
+            "MET": 20.910191523166517,
+            "MET filters": 20.745699879933586,
+            "PV": 20.745699879933586,
+            "loose_muon_veto": 15.430196739522279,
+            "loose_electron_veto": 12.771800140708812,
+            "dy_gen_sfs": 12.771800140708812,
+            "atleast_two_loose_jets": 9.293403913032929,
+            "dphi_min_cut": 8.668632942801825,
+            "atleast_two_loose_jets_before_trigger": 8.668632942801825,
+            "atleast_two_loose_jets_after_trigger": 34.86104786951279,
+            "two_tight_jets": 20.80513599425928
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 5.0400104871904325,
+            "two_tight_jets": 2.9732920865550727
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 8.668632942801825,
+            "two_tight_jets": 4.986435719779207
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 6.030793125272128,
+            "two_tight_jets": 3.4638410169169784
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 6.110271867643484,
+            "two_tight_jets": 3.83186255651655
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 1.9172493801959791,
+            "two_tight_jets": 1.3207381415796244
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 7.094090066408941,
+            "two_tight_jets": 4.228966472911851
+        }
+    },
+    "SMS-TStauStau_MStau-500_ctau-100mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 21.964,
+            "MET": 20.92438455427989,
+            "MET filters": 20.79402868541393,
+            "PV": 20.79402868541393,
+            "loose_muon_veto": 15.480879359358246,
+            "loose_electron_veto": 12.328788739011227,
+            "dy_gen_sfs": 12.328788739011227,
+            "atleast_two_loose_jets": 7.895968003273425,
+            "dphi_min_cut": 7.371673619749668,
+            "atleast_two_loose_jets_before_trigger": 7.371673619749668,
+            "atleast_two_loose_jets_after_trigger": 30.25819207633952,
+            "two_tight_jets": 4.492194443006146
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 4.6564603128697915,
+            "two_tight_jets": 0.6144575395507375
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 7.371673619749668,
+            "two_tight_jets": 1.1166168058588257
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 5.311027350533131,
+            "two_tight_jets": 0.7559087052666541
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 5.723716916867361,
+            "two_tight_jets": 0.8729086105494732
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 0.846057992172572,
+            "two_tight_jets": 0.23512320937169673
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 6.349255884146995,
+            "two_tight_jets": 0.8971795724087589
+        }
+    },
+    "SMS-TStauStau_MStau-600_ctau-1mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 8.7856,
+            "MET": 8.471374610544732,
+            "MET filters": 8.424302878638,
+            "PV": 8.424302878638,
+            "loose_muon_veto": 6.150564413310454,
+            "loose_electron_veto": 4.766222733286229,
+            "dy_gen_sfs": 4.766222733286229,
+            "atleast_two_loose_jets": 3.5241958900440764,
+            "dphi_min_cut": 3.2763273354194005,
+            "atleast_two_loose_jets_before_trigger": 3.2763273354194005,
+            "atleast_two_loose_jets_after_trigger": 14.815948814642846,
+            "two_tight_jets": 4.198938010430336
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 2.3102749264156657,
+            "two_tight_jets": 0.6211198384980317
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 3.2763273354194005,
+            "two_tight_jets": 0.8818648352343461
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 2.557918823188991,
+            "two_tight_jets": 0.6847689550149726
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 2.5640791779549814,
+            "two_tight_jets": 0.7735915749806535
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 1.18432524773729,
+            "two_tight_jets": 0.44289521779213353
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 2.9230233039265165,
+            "two_tight_jets": 0.7946975889101981
+        }
+    },
+    "SMS-TStauStau_MStau-600_ctau-10mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 8.7856,
+            "MET": 8.466852979178903,
+            "MET filters": 8.391086063315841,
+            "PV": 8.391086063315841,
+            "loose_muon_veto": 6.153287788366204,
+            "loose_electron_veto": 5.059472293730936,
+            "dy_gen_sfs": 5.059472293730936,
+            "atleast_two_loose_jets": 3.8545253312619594,
+            "dphi_min_cut": 3.581917565882955,
+            "atleast_two_loose_jets_before_trigger": 3.581917565882955,
+            "atleast_two_loose_jets_after_trigger": 14.985548579403723,
+            "two_tight_jets": 9.273968150856652
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 2.2489724524941743,
+            "two_tight_jets": 1.3806045896090282
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 3.581917565882955,
+            "two_tight_jets": 2.1407371716903802
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 2.666289700850653,
+            "two_tight_jets": 1.5950999738552187
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 2.6712165477521173,
+            "two_tight_jets": 1.7262162418455438
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 0.8456755162331306,
+            "two_tight_jets": 0.5951941759025949
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 2.971476796190693,
+            "two_tight_jets": 1.8361159979538868
+        }
+    },
+    "SMS-TStauStau_MStau-600_ctau-100mm_mLSP-1": {
+        "all": {
+            "BeforeCuts": 8.7856,
+            "MET": 8.469170031547732,
+            "MET filters": 8.406622112171673,
+            "PV": 8.406622112171673,
+            "loose_muon_veto": 6.182569260324914,
+            "loose_electron_veto": 4.897776925628842,
+            "dy_gen_sfs": 4.897776925628842,
+            "atleast_two_loose_jets": 3.3374811756796134,
+            "dphi_min_cut": 3.101219819694816,
+            "atleast_two_loose_jets_before_trigger": 3.101219819694816,
+            "atleast_two_loose_jets_after_trigger": 13.151331734040395,
+            "two_tight_jets": 2.1231716133491934
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 2.098413985445913,
+            "two_tight_jets": 0.30390708594076193
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 3.101219819694816,
+            "two_tight_jets": 0.5079857420906774
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 2.3808437737695947,
+            "two_tight_jets": 0.37025619885792427
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 2.503689926548406,
+            "two_tight_jets": 0.4154050690808271
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 0.37371384429472976,
+            "two_tight_jets": 0.11143148995858809
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 2.6934503842869346,
+            "two_tight_jets": 0.4141860274204149
+        }
+    }
+}

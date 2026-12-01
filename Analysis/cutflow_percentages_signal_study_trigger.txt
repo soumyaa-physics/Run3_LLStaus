@@ -1,0 +1,153 @@
+
+SMS-TStauStau_MStau-400_ctau-1mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                             88     100.00
+MET                                    82      93.44
+MET filters                            82      93.05
+PV                                     82      93.05
+loose_muon_veto                        62      70.17
+loose_electron_veto                    49      55.55
+dy_gen_sfs                             49      55.55
+atleast_two_loose_jets                 32      36.36
+dphi_min_cut                           30      34.05
+atleast_two_loose_jets_before_trigger         30      34.05
+atleast_two_loose_jets_after_trigger        124     140.89
+two_tight_jets                         32      36.35
+
+
+SMS-TStauStau_MStau-400_ctau-10mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                             88     100.00
+MET                                    82      93.37
+MET filters                            81      92.75
+PV                                     81      92.75
+loose_muon_veto                        62      70.11
+loose_electron_veto                    51      58.49
+dy_gen_sfs                             51      58.49
+atleast_two_loose_jets                 35      39.75
+dphi_min_cut                           33      37.22
+atleast_two_loose_jets_before_trigger         33      37.22
+atleast_two_loose_jets_after_trigger        124     140.86
+two_tight_jets                         70      79.94
+
+
+SMS-TStauStau_MStau-400_ctau-100mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                             88     100.00
+MET                                    82      93.39
+MET filters                            82      92.92
+PV                                     82      92.92
+loose_muon_veto                        62      70.36
+loose_electron_veto                    50      56.61
+dy_gen_sfs                             50      56.61
+atleast_two_loose_jets                 29      33.05
+dphi_min_cut                           27      31.02
+atleast_two_loose_jets_before_trigger         27      31.02
+atleast_two_loose_jets_after_trigger        106     120.97
+two_tight_jets                         14      15.82
+
+
+SMS-TStauStau_MStau-500_ctau-1mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                             22     100.00
+MET                                    21      95.31
+MET filters                            21      94.81
+PV                                     21      94.81
+loose_muon_veto                        15      70.15
+loose_electron_veto                    12      54.85
+dy_gen_sfs                             12      54.85
+atleast_two_loose_jets                  8      38.63
+dphi_min_cut                            8      35.99
+atleast_two_loose_jets_before_trigger          8      35.99
+atleast_two_loose_jets_after_trigger         35     157.17
+two_tight_jets                          9      43.07
+
+
+SMS-TStauStau_MStau-500_ctau-10mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                             22     100.00
+MET                                    21      95.20
+MET filters                            21      94.45
+PV                                     21      94.45
+loose_muon_veto                        15      70.25
+loose_electron_veto                    13      58.15
+dy_gen_sfs                             13      58.15
+atleast_two_loose_jets                  9      42.31
+dphi_min_cut                            9      39.47
+atleast_two_loose_jets_before_trigger          9      39.47
+atleast_two_loose_jets_after_trigger         35     158.72
+two_tight_jets                         21      94.72
+
+
+SMS-TStauStau_MStau-500_ctau-100mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                             22     100.00
+MET                                    21      95.27
+MET filters                            21      94.67
+PV                                     21      94.67
+loose_muon_veto                        15      70.48
+loose_electron_veto                    12      56.13
+dy_gen_sfs                             12      56.13
+atleast_two_loose_jets                  8      35.95
+dphi_min_cut                            7      33.56
+atleast_two_loose_jets_before_trigger          7      33.56
+atleast_two_loose_jets_after_trigger         30     137.76
+two_tight_jets                          4      20.45
+
+
+SMS-TStauStau_MStau-600_ctau-1mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                              9     100.00
+MET                                     8      96.42
+MET filters                             8      95.89
+PV                                      8      95.89
+loose_muon_veto                         6      70.01
+loose_electron_veto                     5      54.25
+dy_gen_sfs                              5      54.25
+atleast_two_loose_jets                  4      40.11
+dphi_min_cut                            3      37.29
+atleast_two_loose_jets_before_trigger          3      37.29
+atleast_two_loose_jets_after_trigger         15     168.64
+two_tight_jets                          4      47.79
+
+
+SMS-TStauStau_MStau-600_ctau-10mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                              9     100.00
+MET                                     8      96.37
+MET filters                             8      95.51
+PV                                      8      95.51
+loose_muon_veto                         6      70.04
+loose_electron_veto                     5      57.59
+dy_gen_sfs                              5      57.59
+atleast_two_loose_jets                  4      43.87
+dphi_min_cut                            4      40.77
+atleast_two_loose_jets_before_trigger          4      40.77
+atleast_two_loose_jets_after_trigger         15     170.57
+two_tight_jets                          9     105.56
+
+
+SMS-TStauStau_MStau-600_ctau-100mm_mLSP-1
+Cut                                Events    Total %
+----------------------------------------------------
+BeforeCuts                              9     100.00
+MET                                     8      96.40
+MET filters                             8      95.69
+PV                                      8      95.69
+loose_muon_veto                         6      70.37
+loose_electron_veto                     5      55.75
+dy_gen_sfs                              5      55.75
+atleast_two_loose_jets                  3      37.99
+dphi_min_cut                            3      35.30
+atleast_two_loose_jets_before_trigger          3      35.30
+atleast_two_loose_jets_after_trigger         13     149.69
+two_tight_jets                          2      24.17
+

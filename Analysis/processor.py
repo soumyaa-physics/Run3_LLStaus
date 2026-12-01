@@ -1,5 +1,5 @@
-# to run: python3 -m pepper.runproc stau_processor_trigger_study.py configs/proc_2024/stau2024_trigger_study.json --debug
-#   --condor 200 --output prod_v1
+#  python3 -m pepper.runproc stau_processor_signal.py configs/proc_2024/stau2024_signal.json --debug
+
 import pepper
 import logging
 import awkward as ak
@@ -12,8 +12,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stau_processor_base import BaseProcessor  
 
-logger = logging.getLogger(__name__)
-
+logger = logging.getLogger("pepper.stau_processor_signal")
 
 class Processor(BaseProcessor):
     """Signal-region processor. Shared functions come from BaseProcessor."""
@@ -79,44 +78,31 @@ class Processor(BaseProcessor):
             self.signal_process_study(selector, dsname, is_mc)
             return
 
-        # Triggers, MET filters, PV 
-        selector.add_cut("MET", self.MET_cut)
-        self.add_trigger(selector, dsname, is_mc)
+        # Triggers, MET filters, PV (shared with WJets, see BaseProcessor)
+        self.add_METcut_triggers(selector, dsname, is_mc)
         self.add_quality_cuts(selector, is_mc)
-        selector.add_cut("mu_trigger_pass", self.mu_trigger_pass)
-        # one tight tag muon
-        selector.set_column("Muon_tag", self.muons_tag)
-        selector.add_cut("single_muon_tag", self.single_muon_tag_cut)
-        selector.add_cut("Lead_pass_trigger", self.lead_pass_trigger)
-        # selector.add_cut("muon_sfs", partial(self.get_muon_sfs, is_mc=is_mc)) # this does not work
 
         # lepton selection
         logger.debug("Running lepton veto")
-        selector.set_column("muon_veto", self.muons_veto)
-        selector.add_cut("loose_muon_veto", self.loose_muon_veto_cut)
-        selector.set_column("electron_veto", self.electron_veto)
-        selector.add_cut("loose_electron_veto", self.loose_electron_veto_cut)
-        
-        # selector.set_column("mt_muon", partial(self.mt, name="Muon_tag"))
-        # selector.add_cut("mt_muon", self.mt_muon_cut)
+        selector.set_column("Muon", self.select_muons)
+        selector.set_column("Electron", self.select_electrons)
+        selector.add_cut("muon_veto", self.muon_veto)
+        selector.add_cut("elec_veto", self.elec_veto)
 
-        # if is_mc:
-        #     selector.set_column("sum_ll_gen", self.sum_ll_gen)
-        selector.add_cut("dy_gen_sfs", partial(self.get_dy_gen_sfs, is_mc=is_mc, dsname=dsname))
-        selector.set_column("Jet_select", self.jet_selection)
-        if self.config["b-veto"]:
-            selector.add_cut("b-veto", partial(self.b_tagged_jet_cut, name="Jet_select"))
-
-        # ---------------------- jet selections - to match baseline region ----------------------
+        selector.set_column("Lepton", lambda data: ak.Array([[]] * len(data)))
         selector.set_column("Jet_select", self.jet_basis)
         selector.set_multiple_columns(self.missing_energy)
 
+        if self.config["dxy_cut_study"]:
+            self.dxy_cut_study(selector, dsname, is_mc)
+            return
+
         selector.set_column("Jet_select", self.getloose_jets)
         selector.set_column("PfCands", self.pfcand_valid)
+        # we never use this matching, run3 jets are already matched to pf candidate
         selector.set_column("Jet_lead_pfcand", partial(self.get_matched_pfCands, match_object="Jet_select", dR=0.4))
         selector.set_column("Jet_select", self.set_jet_dxy)
-        # selector.add_cut("mt_muon2", self.mt_muon_cut)
-        selector.add_cut("atleast_two_loose_jets", self.has_two_jets)
+        selector.add_cut("two_loose_jets", self.has_two_jets)
 
         selector.set_column("sum_jj", self.sum_jj)
         # selector.set_multiple_columns(self.missing_energy) # sets HT_valid, HT_miss_valid, HT and HT_miss (all defined in base processor)
@@ -128,227 +114,138 @@ class Processor(BaseProcessor):
         selector.set_column("mt2_j1_j2_MET", self.get_mt2)
         selector.set_column("binning_schema", self.binning_schema)
 
+        # Tagger part for calculating scale factors
+        # Scale factors should be calculated -
+        # before cuts on the number of the jets
         selector.set_multiple_columns(self.set_njets_pass)
         if self.config["compute_systematics"] and is_mc and self.propagate_eff_factors:
             selector.add_cut("signal_eff_sfs", partial(self.signal_eff_unc, dsname=dsname))
         if self.config["predict_yield"] and not is_mc:
             selector.set_multiple_columns(partial(self.predict_yield, weight=selector.systematics["weight"]))
 
-        selector.add_cut("atleast_two_loose_jets_final", self.has_two_jets)
-        selector.set_column("Jet_selPF", self.jet_selection_PFlow)
-        selector.add_cut("atleast_one_pf_jet", self.has_pflow_jet)
-
-        assert(len(self.config["met_trigger_paths"]) == 1)
-        trigger_name = self.config["met_trigger_paths"][0].removeprefix("HLT_")
-        selector.add_cut("met_trigger_pass", partial(self.met_trigger_pass,trigger=trigger_name))
-        selector.set_column("Jet_select", self.gettight_jets)
-        selector.add_cut("two_tight_jets", self.has_two_jets)
-
+        # Dummy basemark to have cut where regions were not categories yet
+        selector.set_multiple_columns(partial(self.categories_bins))
+        selector.set_cat("control_region", {"RT0", "RT1", "RT2"})  # setting categories, removed the INCLUSIVE CATEGORY: pepper error: needs an event to fit into exactly 1 category
+        
+        # selector.add_cut("two_loose_jets_final", lambda data: ak.ones_like(data.event, dtype=bool))
+        # selector.add_cut("two_loose_jets_final", lambda data: ak.Array(np.ones(len(data))))
         # selector.add_cut("ht_cut", self.ht_cut)
 
-    @zero_handler
-    def met_trigger_pass(self, data, trigger):
-        return data["HLT"][trigger]
+
+    # ------------------------------------------------------------------
+    # Signal-only selection pieces
+    # ------------------------------------------------------------------
+    def dxy_cut_study(self, selector, dsname, is_mc):
+        selector.set_column("Jet_select", self.gettight_jets)
+        selector.set_column("Jet_tau", partial(self.jet_tau, is_mc=is_mc))
+
+        selector.add_cut("cut_separator1", lambda data: np.ones(len(data)))
+
+        selector.add_cut("one_tight", lambda data: ak.num(data["Jet_select"]) >= 1)
+        # Jet_select was not redefined yet
+        selector.add_cut("cut_separato2", lambda data: np.ones(len(data)))
+
+        selector.set_column("PfCands", self.pfcand_valid)
+        selector.set_column("Jet_select", self.set_jet_dxy)
+        selector.set_column("Jet_tau", partial(self.jet_tau, is_mc=is_mc))
+
+        selector.add_cut("after_define_dxy", lambda data: np.ones(len(data)))
+        selector.add_cut("two_tight", lambda data: ak.num(data["Jet_select"]) >= 2)
+
+    ### Signal process study ---->
+
+    def signal_process_study(self, selector, dsname, is_mc):
+        # Define lifetime of GenVisTau:
+        selector.set_column("GenVisTau", self.gen_vis_tau)
+        selector.set_column("Jet_select", self.jet_selection)
+        # match GenVisTau to Jet_select
+        selector.set_column("Jet_select", partial(self.jet_tauvis_match, is_mc=is_mc))
+        selector.set_column("Jet_select", self.set_jet_dxy)
+        selector.add_cut("checkpoint", lambda data: np.ones(len(data)))
+        selector.set_column("jet_score", self.jet_lead_score)
+
+    def gen_vis_tau(self, data):
+        tau = data.GenVisTau
+        # define trevel distance and transverse travel distance of GenVisTau
+        genpart = tau.parent
+        assert ak.all(abs(genpart.pdgId) == 15)
+        # calculate travel distance and transverse travel distance wrt. to the mother vertex
+        tau["travel"] = np.sqrt(genpart.vx**2 + genpart.vy**2 + genpart.vz**2)
+        tau["tr_travel"] = np.sqrt(genpart.vx**2 + genpart.vy**2)
+        return tau
 
     @zero_handler
-    def mu_trigger_pass(self, data):
-        return  data["HLT"]["IsoMu24"]
+    def jet_tauvis_match(self, data, is_mc):
+        jets = data["Jet_select"]
+        if not is_mc:
+            return jets
 
-    @zero_handler
-    def muons_tag(self, data):
-        muons = data["Muon"]
-        is_good = (
-            (muons.pt > self.config["muon_pt_min"])
-            & (muons.eta < self.config["muon_eta_max"])
-            & (muons.eta > self.config["muon_eta_min"])
-            & (muons[self.config["muon_ID"]] == 1)
-            & (muons.pfIsoId >= self.config["muon_pfIsoId"])
-            & (abs(muons.dxy) <= self.config["muon_absdxy"])
-            & (abs(muons.dz) <= self.config["muon_absdz"])
-        )
-        return muons[is_good]
-
-    @zero_handler
-    def single_muon_tag_cut(self, data):
-        return ak.num(data["Muon_tag"]) == 1
-
-    @zero_handler
-    def lead_pass_trigger(self, data):
-        lead_muons = data["Muon_tag"][:, :1]
-        trig_muons = data["TrigObj"]
-        trig_muons = trig_muons[
-            (abs(trig_muons.id) == 13)
-            & (trig_muons.filterBits >= 8)
-        ]
-        matches, dRlist = lead_muons.nearest(trig_muons, return_metric=True, threshold=0.2)
-        has_matched = ~ak.is_none(matches, axis=1)
-        return has_matched[:, 0]  # since lead_muons has form: [ [muon1], [muon2], ....]
-    
-    @zero_handler
-    def get_muon_sfs(self, data, is_mc):
-        weight = np.ones(len(data))
-        if is_mc:
-            muons = data["Muon_tag"]
-            id_iso_sfs, systematics = \
-                self.muon_sfs(muons, sfs_name_config="muon_sf")
-            weight *= ak.to_numpy(id_iso_sfs)
-            muon_leading = muons[:, :1]  # trigger_sfs are applied only to leading muon
-            mu_trigger_sfs, systematics_trig = \
-                self.muon_sfs(muon_leading, sfs_name_config="muon_sf_trigger")
-            weight *= ak.to_numpy(mu_trigger_sfs)
-            systematics.update(systematics_trig)
-            return weight, systematics
-        else:
-            return weight
-    
-    @zero_handler
-    def muons_veto(self, data):
-        muons = data["Muon"]
-
-        is_good = (
-            (muons.pt > self.config["muon_veto_pt_min"])
-            & (muons.eta < self.config["muon_veto_eta_max"])
-            & (muons.eta > self.config["muon_veto_eta_min"])
-            & (muons[self.config["muon_veto_ID"]] == 1)
-            & (muons.pfIsoId >= self.config["muon_veto_pfIsoId"])
-        )
-
-        is_tag = (
-            (muons.pt > self.config["muon_pt_min"])
-            & (muons.eta < self.config["muon_eta_max"])
-            & (muons.eta > self.config["muon_eta_min"])
-            & (muons[self.config["muon_ID"]] == 1)
-            & (muons.pfIsoId >= self.config["muon_pfIsoId"])
-            & (abs(muons.dxy) <= self.config["muon_absdxy"])
-            & (abs(muons.dz) <= self.config["muon_absdz"])
-        )
-
-        return muons[(is_good & (~is_tag))]
-
-    @zero_handler
-    def loose_muon_veto_cut(self, data):
-        return ak.num(data["muon_veto"]) == 0
-    
-    @zero_handler
-    def electron_veto(self, data):
-        ele = data["Electron"]
-        is_good = (
-            (ele.pt > self.config["elec_veto_pt"])
-            & (ele.eta < self.config["elec_veto_eta_max"])
-            & (ele.eta > self.config["elec_veto_eta_min"])
-            & (ele[self.config["elec_veto"]] == 1)
-            & (ele[self.config["elec_ID"]] == 1)
-        )
-        return ele[is_good]
-
-
-    @zero_handler
-    def loose_electron_veto_cut(self, data):
-        return ak.num(data["electron_veto"]) == 0
-
-    @zero_handler
-    def mt_muon_cut(self, data):
-        return ((data["mt_muon"] > self.config["mt_muon_min"]) & (data["mt_muon"] < self.config["mt_muon_max"]))
-
-    @zero_handler
-    def b_tagged_jet_cut(self, data, name="Jet"):  # base uses jets.btagged
-        jets = data[name]
-        # Jet_btagDeepFlavB satisfies the Medium (>0.2783) WP:
-        # https://twiki.cern.ch/twiki/bin/view/CMS/BtagRecommendation106XUL18
-        year = self.config["year"]
-        tagger = "deepjet"
-        wp = "medium"
-        wptuple = pepper.scale_factors.BTAG_WP_CUTS[tagger][year]
-        if not hasattr(wptuple, wp):
-            raise pepper.config.ConfigError(
-                "Invalid working point \"{}\" for {} in year {}".format(
-                    wp, tagger, year))
-        b_tagged_idx = jets["btagDeepFlavB"] > getattr(wptuple, wp)
-        return ak.num(jets[b_tagged_idx], axis=1) == 0
-
-# ---------------------- jet selections - to match baseline region ----------------------
-
-    @zero_handler
-    def jet_selection(self, data):
-        jets = data["JetCHS"]
-
-        # Apply jet kinematic selection
-        jets = jets[
-            (self.config["jet_eta_min"] < jets.eta)
-            & (jets.eta < self.config["jet_eta_max"])
-            & (self.config["jet_pt_min"] < jets.pt)
-            # & (jets.jetId >= self.config["jet_jetId"])
+        gvt = data.GenVisTau
+        tau_vis = gvt[
+            (gvt.pt > 30)
+            & (abs(gvt.eta) < 2.4)
+            & (gvt.parent.hasFlags(["fromHardProcess"]))
         ]
 
-        muons = data["Muon_tag"]
+        # All jet-tau pairs, shaped [event][jet][tau]
+        pairs = ak.cartesian({"jet": jets, "tau": tau_vis}, axis=1, nested=True)
 
-        # Calculate delta R between every jet and every muon
-        mu_b = muons[:, None, :]
+        deta = pairs.jet.eta - pairs.tau.eta
+        dphi = pairs.jet.phi - pairs.tau.phi
+        dphi = (dphi + np.pi) % (2 * np.pi) - np.pi
+        dr = np.sqrt(deta**2 + dphi**2)
 
-        deta = jets.eta[:, :, None] - mu_b.eta
-        dphi = (jets.phi[:, :, None] - mu_b.phi + np.pi) % (2 * np.pi) - np.pi
+        # Index of the closest tau for each jet (None if the event has no tau)
+        idx = ak.argmin(dr, axis=-1, keepdims=True)
+        closest_tau = ak.firsts(pairs.tau[idx], axis=-1)   # [event][jet], None if no tau
+        min_dr = ak.firsts(dr[idx], axis=-1)
 
-        dR = np.sqrt(deta**2 + dphi**2)
+        matched = ak.fill_none(min_dr < 0.3, False)
 
-        # Keep jets with NO muon within the veto cone
-        has_muon_match = ak.any(
-            dR < self.config["tag_muon_veto_dR"],
-            axis=-1
-        )
+        # Add travel distance of the matched tau to each jet
+        jets = ak.with_field(jets, ak.fill_none(closest_tau.travel, np.nan), "travel")
+        jets = ak.with_field(jets, ak.fill_none(closest_tau.tr_travel, np.nan), "tr_travel")
 
-        isoJets = jets[~has_muon_match]
+        return jets[matched]
 
-        return isoJets
+    def categories_bins(self, data):
+        if len(data) == 0:
+            return {
+                "RT0": ak.Array([]),
+                "RT1": ak.Array([]),
+                "RT2": ak.Array([]) 
+                }
+                # "INC": ak.Array([])}
+        jets = data["Jet_select"]
+        jets = jets[(jets.disTauTag_score1 >= self.config["tight_thr"])]
+        n_tight = ak.num(jets)
+        RT0 = (n_tight == 0)
+        RT1 = (n_tight == 1)
+        RT2 = (n_tight == 2)
+        return {"RT0": RT0, "RT1": RT1, "RT2": RT2} # "INC": np.ones(len(data))
+
+    ### Signal process study end <---
+
+    # ------------------------------------------------------------------
+    # Lepton vetoes (signal region vetoes leptons; WJets selects a muon)
+    # ------------------------------------------------------------------
+    @zero_handler
+    def muon_veto(self, data):
+        return ak.num(data["Muon"]) == 0
 
     @zero_handler
-    def jet_selection_PFlow(self, data):
-        jets = data["Jet"]
+    def elec_veto(self, data):
+        return ak.num(data["Electron"]) == 0
 
-        # Apply jet kinematic selection
-        jets = jets[
-            (self.config["jet_eta_min"] < jets.eta)
-            & (jets.eta < self.config["jet_eta_max"])
-            & (self.config["jet_pt_min"] < jets.pt)
-            # & (jets.jetId >= self.config["jet_jetId"])
-        ]
-
-        muons = data["Muon_tag"]
-
-        # Calculate delta R between every jet and every muon
-        mu_b = muons[:, None, :]
-
-        deta = jets.eta[:, :, None] - mu_b.eta
-        dphi = (jets.phi[:, :, None] - mu_b.phi + np.pi) % (2 * np.pi) - np.pi
-
-        dR = np.sqrt(deta**2 + dphi**2)
-
-        # Keep jets with NO muon within the veto cone
-        has_muon_match = ak.any(
-            dR < self.config["tag_muon_veto_dR"],
-            axis=-1
-        )
-
-        isoJets = jets[~has_muon_match]
-
-        return isoJets
-
+    # ------------------------------------------------------------------
+    # Signal-only helpers
+    # ------------------------------------------------------------------
     @zero_handler
     def jet_basis(self, data):
         jets = data["JetCHS"]
         n_before = ak.num(jets, axis=1)
         logger.info(
             f"Selecting CHS jets: "
-            f"exactly 2 = {ak.sum(n_before == 2)}, "
-            f">=2 = {ak.sum(n_before >= 2)}"
-        )
-        return jets
-
-    @zero_handler
-    def jet_basis_PFlow(self, data):
-        jets = data["Jet"]
-        n_before = ak.num(jets, axis=1)
-        logger.info(
-            f"Selecting PF jets: "
             f"exactly 2 = {ak.sum(n_before == 2)}, "
             f">=2 = {ak.sum(n_before >= 2)}"
         )
@@ -394,26 +291,129 @@ class Processor(BaseProcessor):
         jets = data["Jet_select"]
         n = ak.num(jets)
         logger.info(f"n jets: events={len(data)}, >=2 jets: {ak.sum(n >= 2)}")
-        return n >= 2
+        return n == 2
+        
     @zero_handler
-    def has_pflow_jet(self, data):
-        jets = data["Jet_selPF"]
-        n = ak.num(jets)
-        logger.info(f"n jets: events={len(data)}, >=2 jets: {ak.sum(n >= 2)}")
-        return n > 0
-    
-    @zero_handler
-    def gettight_jets(self, data):
+    def has_small_dxy(self, data):
         jets = data["Jet_select"]
-        jets = jets[(jets.disTauTag_score1 >= self.config["tight_thr"])]
-        n_after = ak.num(jets, axis=1)
-        logger.info(
-            f"after tight cut: "
-            f"exactly 2 = {ak.sum(n_after == 2)}, "
-            f">=2 = {ak.sum(n_after >= 2)}"
-        )
+        dxy1 = (jets.dxy[:, 0] < 0.4)
+        dxy2 = (jets.dxy[:, 1] < 0.4)
+        return (dxy1 | dxy2)
+
+    @zero_handler
+    def skim_jets(self, data):
+        jets = data["Jet_select"]
+        file_name = os.path.basename(data.metadata["filename"])
+        dataset_name = data.metadata["dataset"]
+        prefix = f"evn_{data.metadata['entrystart']}_{data.metadata['entrystop']}_"
+        path = self.config["skim_path"]
+        path = f"{path}/{dataset_name}"
+        print(path)
+        print(f"{path}/" + prefix + file_name + ".parquet")
+        if not os.path.exists(path):
+            os.makedirs(path)
+        ak.to_parquet(jets, f"{path}/" + prefix + file_name + ".parquet")
+        return np.ones(len(data))
+
+    @zero_handler
+    def MET_trigger_sfs(self, data, met_name="MET"):
+        met_pt = data[met_name].pt
+        scale_factors = self.config["MET_trigger_sfs"]
+        met_thr = self.config["MET_trigger_plateau"]
+        sfs = scale_factors(pt=met_pt)
+        systematics = {}
+        if self.config["compute_systematics"]:
+            sfs_up = scale_factors(variation="up", pt=met_pt)
+            sfs_down = scale_factors(variation="down", pt=met_pt)
+            # ratio of the up/down to nominal and for 120-250 GeV - 2x stat. unc. of the MET_trigger_sfs is used, for > 250 - 1x stat. unc.
+            systematics["MET_trigger_sfs_up"] = ak.where(met_pt > met_thr, sfs_up / sfs, 2 * sfs_up / sfs)
+            systematics["MET_trigger_sfs_down"] = ak.where(met_pt > met_thr, sfs_down / sfs, 2 * sfs_down / sfs)
+        return sfs, systematics
+
+    @zero_handler
+    def jet_lead(self, data):
+        # select only first two pt leading jets
+        return data["Jet_select"][:, :2]
+
+    @zero_handler
+    def jet_passed(self, data):
+        jets = data["Jet_select"]
+        jets = jets[jets.disTauTag_score1 >= self.config["tight_thr"]]
         return jets
 
+    @zero_handler
+    def jet_tau(self, data, is_mc):
+        jets = data["Jet_select"]
+        if not is_mc:
+            return jets
+
+        gvt = data.GenVisTau
+        tau_vis = gvt[
+            (gvt.pt > 30)
+            & (abs(gvt.eta) < 2.4)
+            & (gvt.parent.hasFlags(["fromHardProcess"]))
+        ]
+
+        # All jet-tau pairs per event, nested so the result is [event][jet][tau]
+        pairs = ak.cartesian({"jet": jets, "tau": tau_vis}, axis=1, nested=True)
+
+        deta = pairs.jet.eta - pairs.tau.eta
+        dphi = pairs.jet.phi - pairs.tau.phi
+        dphi = (dphi + np.pi) % (2 * np.pi) - np.pi  # wrap into [-pi, pi)
+        dr = np.sqrt(deta**2 + dphi**2)
+
+        # Closest tau for each jet; events with no tau give None, so fill with a large value
+        min_dr = ak.fill_none(ak.min(dr, axis=-1), 999.0)
+
+        return jets[min_dr < 0.3]
+
+    @zero_handler
+    def jet_taupass(self, data, is_mc):
+        jets = data["Jet_pass"]
+        if not is_mc:
+            return jets
+        tau_vis = data.GenVisTau[((data.GenVisTau.pt > 30) & (abs(data.GenVisTau.eta) < 2.4)
+                                  & (data.GenVisTau.parent.hasFlags(["fromHardProcess"])))
+                                 ]
+        matches_h, dRlist = jets.nearest(tau_vis, return_metric=True, threshold=0.3)
+        tau_jet = jets[~ak.is_none(matches_h, axis=1)]
+        return tau_jet
+
+    @zero_handler
+    def jet_taupass2(self, data, is_mc):
+        jets = data["Jet_pass"]
+        if not is_mc:
+            return jets
+        tau_vis = data.GenVisTau[((data.GenVisTau.pt > 30) & (abs(data.GenVisTau.eta) < 2.4)
+                                  & (data.GenVisTau.parent.hasFlags(["fromHardProcess"])))
+                                 ]
+        matches_h, dRlist = jets.nearest(tau_vis, return_metric=True, threshold=0.3)
+        two_jets_pass = (ak.num(jets) == 2)
+        tau_jet = jets[(~ak.is_none(matches_h, axis=1)) & two_jets_pass]
+        return tau_jet
+
+    @zero_handler
+    def jet_lead_score(self, data):
+        # select only first two biggest score jets
+        jets = data["Jet_select"]
+        sort_idx = ak.argsort(jets.disTauTag_score1, axis=-1, ascending=False)
+        jets = jets[sort_idx]
+        return jets[:, :2]
+
+    @zero_handler
+    def set_njets_pass_finebin(self, data):
+        jets_score = data["Jet_select"].disTauTag_score1
+        n_pass = []
+        for score in self.config["score_pass_finebin"]:
+            jets_pass = jets_score[(jets_score >= score)]
+            passed = ak.num(jets_pass, axis=1)
+            n_pass.append(passed)
+        n_pass = ak.from_regular(
+            np.stack(n_pass, axis=1), axis=-1)
+        return {
+            "n_pass_finebin": n_pass,
+            "n_pass_score_bin_finebin": ak.local_index(n_pass, axis=1),
+        }
 
     @zero_handler
     def signal_eff_unc(self, data, dsname):

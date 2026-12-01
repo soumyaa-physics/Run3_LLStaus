@@ -1,8 +1,8 @@
 
 import json
 
-input_file = "cutflows.json"
-output_file = "cutflow_percentages_DITAU_trigger.txt"
+input_file = "/data/dust/user/vashisht/CMSSW_17_0_0_pre3/src/Run3_LLStaus/Analysis/trigger_signal_study_stat/cutflows.json"
+output_file = "cutflow_percentages_signal_study_trigger.txt"
 
 with open(input_file) as f:
     data = json.load(f)

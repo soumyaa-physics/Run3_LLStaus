@@ -1,20 +1,15 @@
 {
-    "Muon": {
+    "SMS-TStauStau_MStau-600_ctau-1mm_mLSP-1": {
         "all": {
-            "BeforeCuts": 9871.0,
-            "MET": 3413.0,
-            "Trigger": 1942.0,
-            "MET filters": 1938.0,
-            "PV": 1938.0,
-            "MET_trigger_pass": 6.0,
-            "single_muon_tag": 5.0,
-            "Lead_pass_trigger": 5.0,
-            "loose_muon_veto": 5.0,
-            "loose_electron_veto": 5.0,
-            "dy_gen_sfs": 5.0,
-            "atleast_two_loose_jets": 2.0,
-            "dphi_min_cut": 2.0,
-            "atleast_two_loose_jets_final": 2.0
+            "BeforeCuts": 8.7856,
+            "Trigger": 6.063301408450704,
+            "MET filters": 6.063301408450704,
+            "PV": 6.063301408450704,
+            "muon_veto": 5.296108169014085,
+            "elec_veto": 4.058699718309859,
+            "two_loose_jets": 0.12374084507042254,
+            "dphi_min_cut": 0.12374084507042254,
+            "signal_eff_sfs": 0.12374084507042254
         }
     }
 }

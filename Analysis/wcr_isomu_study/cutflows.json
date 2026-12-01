@@ -1,0 +1,131 @@
+{
+    "Muon": {
+        "all": {
+            "BeforeCuts": 1008704.0,
+            "MET": 498329.0,
+            "Trigger": 239242.0,
+            "MET filters": 238673.0,
+            "PV": 238673.0,
+            "mu_trigger_pass": 238673.0,
+            "single_muon_tag": 165143.0,
+            "loose_muon_veto": 161884.0,
+            "loose_electron_veto": 161646.0,
+            "dy_gen_sfs": 161646.0,
+            "atleast_two_loose_jets": 6428.0,
+            "dphi_min_cut": 5834.0,
+            "atleast_two_loose_jets_before_trigger": 5834.0,
+            "atleast_two_loose_jets_after_trigger": 9221.0,
+            "two_tight_jets": 4.0
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 69.0,
+            "two_tight_jets": 0.0
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 5834.0,
+            "two_tight_jets": 2.0
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 248.0,
+            "two_tight_jets": 1.0
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 4.0,
+            "two_tight_jets": 0.0
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 0.0,
+            "two_tight_jets": 0.0
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 3066.0,
+            "two_tight_jets": 1.0
+        }
+    },
+    "WtoLNu-4Jets_Bin-3J": {
+        "all": {
+            "BeforeCuts": 94950.372,
+            "MET": 51134.10394710655,
+            "Trigger": 7851.733363021711,
+            "MET filters": 7848.126324004328,
+            "PV": 7848.126324004328,
+            "mu_trigger_pass": 7848.126324004328,
+            "single_muon_tag": 6561.307573691371,
+            "loose_muon_veto": 6555.713284006574,
+            "loose_electron_veto": 6554.149802518147,
+            "dy_gen_sfs": 6554.149802518147,
+            "atleast_two_loose_jets": 543.549749925366,
+            "dphi_min_cut": 497.73162558273003,
+            "atleast_two_loose_jets_before_trigger": 497.73162558273003,
+            "atleast_two_loose_jets_after_trigger": 1023.3709597821544,
+            "two_tight_jets": 0.9031236601088266
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 21.169265633330873,
+            "two_tight_jets": 0.060335931995637464
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 497.73162558273003,
+            "two_tight_jets": 0.36106257748306786
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 73.34758620842778,
+            "two_tight_jets": 0.1807706090907819
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 0.48130343970248723,
+            "two_tight_jets": 0.0
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 0.0,
+            "two_tight_jets": 0.0
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 430.6411789179632,
+            "two_tight_jets": 0.30095454153933937
+        }
+    },
+    "WtoLNu-4Jets_Bin-4J": {
+        "all": {
+            "BeforeCuts": 45882.796,
+            "MET": 27427.2851798903,
+            "Trigger": 4273.359270182164,
+            "MET filters": 4271.128718313528,
+            "PV": 4271.128718313528,
+            "mu_trigger_pass": 4271.128718313528,
+            "single_muon_tag": 3625.3169154473153,
+            "loose_muon_veto": 3621.4824181706144,
+            "loose_electron_veto": 3620.9171467592864,
+            "dy_gen_sfs": 3620.9171467592864,
+            "atleast_two_loose_jets": 401.49142994540676,
+            "dphi_min_cut": 363.5279210616462,
+            "atleast_two_loose_jets_before_trigger": 363.5279210616462,
+            "atleast_two_loose_jets_after_trigger": 832.6128612501076,
+            "two_tight_jets": 0.5058907226228876
+        },
+        "trg_PFMET": {
+            "atleast_two_loose_jets_after_trigger": 30.743726785919538,
+            "two_tight_jets": 0.029666975458525154
+        },
+        "trg_INC": {
+            "atleast_two_loose_jets_after_trigger": 363.5279210616462,
+            "two_tight_jets": 0.17856285649983913
+        },
+        "trg_PFMETnoMu": {
+            "atleast_two_loose_jets_after_trigger": 94.20566156704862,
+            "two_tight_jets": 0.11916373438188518
+        },
+        "trg_PromptDiTau": {
+            "atleast_two_loose_jets_after_trigger": 0.743570336788123,
+            "two_tight_jets": 0.02966671095037648
+        },
+        "trg_DisplacedDiTau": {
+            "atleast_two_loose_jets_after_trigger": 0.0,
+            "two_tight_jets": 0.0
+        },
+        "trg_INC_PFjet": {
+            "atleast_two_loose_jets_after_trigger": 343.39198149870504,
+            "two_tight_jets": 0.14883044533226167
+        }
+    }
+}
